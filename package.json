@@ -1,0 +1,48 @@
+{
+  "name": "mybatis-dependency-analyzer",
+  "version": "1.0.0",
+  "description": "MyBatis XML dependency analyzer with visualization",
+  "productName": "MyBatis依赖分析器",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.mybatis.dependency.analyzer",
+    "productName": "MyBatis依赖分析器",
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.developer-tools",
+      "extendInfo": {
+        "CFBundleName": "MyBatis依赖分析器",
+        "CFBundleDisplayName": "MyBatis依赖分析器"
+      }
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "assets/icon.png"
+    }
+  },
+  "keywords": ["mybatis", "xml", "dependency", "analyzer"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^4.3.2",
+    "vis-network": "^9.1.9"
+  }
+}

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyBatis依赖分析器</title>
+  <style>
+    /* 确保应用标题显示 */
+    body {
+      -webkit-app-region: drag;
+    }
+    button, input, .graph-container, .sidebar, .sidebar-right {
+      -webkit-app-region: no-drag;
+    }
+  </style>
+  <link rel="stylesheet" href="styles.css">
+  <script type="text/javascript" src="node_modules/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>MyBatis XML 依赖分析器</h1>
+      <div class="controls">
+        <button id="selectBtn" class="btn btn-primary">选择项目目录</button>
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="搜索SQL ID..." disabled />
+          <label class="switch-label">
+            <input type="checkbox" id="hideOthersToggle" disabled />
+            <span class="switch-slider"></span>
+            <span class="switch-text">隐藏无关节点</span>
+          </label>
+        </div>
+        <div class="view-controls">
+          <button id="fitBtn" class="btn btn-secondary" disabled>适应视图</button>
+          <button id="resetBtn" class="btn btn-secondary" disabled>重置高亮</button>
+        </div>
+      </div>
+    </header>
+    
+    <div class="main-content">
+      <aside class="sidebar">
+        <div class="info-panel">
+          <h3>分析信息</h3>
+          <div id="stats">
+            <p>请选择项目目录开始分析</p>
+          </div>
+        </div>
+        
+        <div class="legend">
+          <h3>图例</h3>
+          <div class="legend-item">
+            <span class="legend-color definition"></span>
+            <span>&lt;sql&gt; 定义</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color statement"></span>
+            <span>SQL语句(select/insert等)</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-color undefined"></span>
+            <span>未定义的引用</span>
+          </div>
+        </div>
+        
+        <div class="tips">
+          <h3>操作提示</h3>
+          <ul>
+            <li>单击节点查看详情</li>
+            <li>双击节点高亮依赖</li>
+            <li>鼠标滚轮缩放视图</li>
+            <li>拖拽画布移动视图</li>
+            <li>拖拽节点调整位置</li>
+          </ul>
+        </div>
+        
+        <div class="selected-node" id="nodeInfo" style="display: none;">
+          <h3>选中节点</h3>
+          <div id="nodeDetails"></div>
+        </div>
+      </aside>
+      
+      <main class="graph-container">
+        <div id="network"></div>
+        <div id="loading" class="loading" style="display: none;">
+          <div class="loading-content">
+            <div class="spinner"></div>
+            <p id="loadingText">正在扫描文件...</p>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p class="progress-text" id="progressText">0%</p>
+          </div>
+        </div>
+        <div id="emptyState" class="empty-state" style="display: none;">
+          <div class="empty-icon">📁</div>
+          <h3>未发现 MyBatis XML 文件</h3>
+          <p>在所选目录中没有找到任何 MyBatis mapper XML 文件</p>
+          <p class="empty-hint">请确保：</p>
+          <ul class="empty-list">
+            <li>选择的是正确的项目目录</li>
+            <li>项目中包含 MyBatis XML 配置文件</li>
+            <li>XML 文件包含 &lt;sql&gt; 和 &lt;include&gt; 标签</li>
+          </ul>
+          <button id="reselectBtn" class="btn btn-primary">重新选择目录</button>
+        </div>
+      </main>
+      
+      <aside class="sidebar-right" id="relatedList" style="display: none;">
+        <div class="related-panel">
+          <div class="panel-header">
+            <h3>关联节点</h3>
+            <button id="closeRelatedBtn" class="close-btn">×</button>
+          </div>
+          <div class="filter-tabs">
+            <button class="tab-btn active" data-filter="all">全部 (<span id="countAll">0</span>)</button>
+            <button class="tab-btn" data-filter="dependencies">被引用 (<span id="countDep">0</span>)</button>
+            <button class="tab-btn" data-filter="dependents">引用 (<span id="countRef">0</span>)</button>
+          </div>
+          <div id="relatedListContent" class="related-list-content">
+            <!-- 动态填充 -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  
+  <script src="renderer.js"></script>
+</body>
+</html>
